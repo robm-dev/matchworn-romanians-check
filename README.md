@@ -107,6 +107,11 @@ Each successful Transfermarkt refresh saves the four source lists in
 replaces that month's copy while keeping prior months. The workflow commits
 the lists and archive even if a later MatchWornShirt check fails.
 
+If the hosted runner cannot extract Transfermarkt, refresh and publish the
+four CSVs locally first. Then dispatch the workflow manually with
+`refresh_transfermarkt=false`. This mode validates that all four lists were
+extracted in the current month before archiving them and scanning MWS.
+
 ### Weekly backups
 
 Every Monday at 10:00 UTC (`0 10 * * 1`), and on manual dispatch:
