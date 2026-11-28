@@ -21,6 +21,8 @@ Transfermarkt player lists -> MatchWornShirt checks -> FastAPI dashboard.
 - [x] Publish and verify GitHub archiving and MWS scans using four validated
   current-month exports. Run 46197780337 succeeded.
 - [x] Schedule local Transfermarkt refreshes and scans while FastAPI is running.
+- [x] Run Prime Intel in Docker Compose with persistent SQLite, player lists,
+  outputs and archives. Verify the existing data survives container recreation.
 - [ ] Hosted Transfermarkt extraction returned no rows. Use local extraction
   and the documented GitHub dispatch mode until the hosted extractor works.
 

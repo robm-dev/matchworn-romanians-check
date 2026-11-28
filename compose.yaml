@@ -1,0 +1,20 @@
+name: matchworn-prime-intel
+
+services:
+  prime:
+    build: .
+    image: matchworn-prime-intel:local
+    ports:
+      - "127.0.0.1:${PRIME_PORT:-8001}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+      - ./backups:/app/backups
+      - ./exports:/app/exports
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/prime', timeout=4).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s

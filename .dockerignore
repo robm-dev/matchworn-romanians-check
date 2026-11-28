@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!mws_monitor/
+!mws_monitor/**
+!config/
+!config/**
+!examples/
+!examples/**
+**/__pycache__/
+**/*.pyc

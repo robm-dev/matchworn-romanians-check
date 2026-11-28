@@ -126,6 +126,23 @@ Every Monday at 10:00 UTC (`0 10 * * 1`), and on manual dispatch:
 
 ## Port To Another Machine
 
+### Docker Compose
+
+From the repository root, with Docker running:
+
+```sh
+docker compose up -d --build --wait
+```
+
+Open [Prime Intel](http://127.0.0.1:8001/prime). Stop any native server using
+port 8001 before starting the container, or set `PRIME_PORT` to a free port.
+Compose mounts `data/`, `outputs/`, `backups/`, and `exports/` from the
+checkout, preserving SQLite, player lists, scan reports, and archives when
+the container is replaced. Run only one server per set of mounted directories.
+
+Run `docker compose logs -f prime` to inspect the service or
+`docker compose down` to stop it.
+
 ```bash
 git clone https://github.com/robm-dev/matchworn-romanians-check.git
 cd matchworn-romanians-check

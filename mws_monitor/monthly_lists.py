@@ -31,10 +31,11 @@ def refresh_monthly_lists(root: Path) -> Path | None:
         if transfermarkt_date().strftime("%Y-%m") != month:
             raise RuntimeError("Transfermarkt refresh crossed a month boundary; retry in the new month")
 
-        for filename in LIST_FILES.values():
-            temporary = Path(directory) / filename
-            shutil.copyfile(staging / filename, temporary)
-            temporary.replace(data / filename)
+        with TemporaryDirectory(prefix=".transfermarkt-", dir=data) as data_staging:
+            for filename in LIST_FILES.values():
+                temporary = Path(data_staging) / filename
+                shutil.copyfile(staging / filename, temporary)
+                temporary.replace(data / filename)
         if archive.exists():
             for filename in LIST_FILES.values():
                 (staging / filename).replace(archive / filename)
