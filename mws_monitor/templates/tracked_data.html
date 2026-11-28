@@ -1,0 +1,69 @@
+{% macro scan_status(run) -%}
+  {% if not run %}{{ "Nicio scanare înregistrată" if prime else "No recorded scan" }}
+  {% elif run.status == "complete" and run.match_count == 0 %}{{ "Zero potriviri" if prime else "No matches" }}
+  {% elif run.status == "complete" %}{{ "Finalizată" if prime else "Complete" }}
+  {% elif run.status == "empty_list" %}{{ "Listă goală" if prime else "Empty player list" }}
+  {% elif run.status == "api_error" %}{{ "Eroare API MWS" if prime else "MWS API error" }}
+  {% else %}{{ "Scanare eșuată" if prime else "Scan failed" }}{% endif %}
+{%- endmacro %}
+{% if view == "lists" %}
+<section>
+  {% if prime %}
+  <div class="intro"><div class="eyebrow">Transfermarkt</div><h1>Liste Transfermarkt</h1></div>
+  <div class="grid">
+    {% for item in list_summaries %}
+    <article class="tile">
+      <h2>{{ "Români" if item.key == "romanian" else item.nav_label }}</h2>
+      <div class="number">{{ item.count if item.count is not none else "—" }}</div>
+      <p class="muted">Jucători în listă</p>
+      <p>Extracție: <strong>{{ item.extracted_on or "Dată indisponibilă" }}</strong></p>
+      <p>Ultima încercare: {{ scan_status(item.last_run) }}{% if item.last_run %}<br><small>{{ item.last_run.finished_at }}</small>{% endif %}</p>
+      <p>Ultimul raport reușit:<br><small>{{ item.report.checked_at or "Indisponibil" }}</small></p>
+      <a class="back" href="/prime?group={{ item.key }}#live">Vezi licitațiile →</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% include "prime_list_history.html" %}
+  {% else %}
+  <h2>Transfermarkt Lists</h2>
+  <table>
+    <thead><tr><th>List</th><th>Players</th><th>Extracted on</th><th>Latest attempt (UTC)</th><th>Last successful report (UTC)</th></tr></thead>
+    <tbody>
+      {% for item in list_summaries %}
+      <tr>
+        <td><a href="/?view={{ item.view }}">{{ item.nav_label }}</a></td>
+        <td>{{ item.count if item.count is not none else "Unavailable" }}</td>
+        <td>{{ item.extracted_on or "Unavailable" }}</td>
+        <td>{{ scan_status(item.last_run) }}{% if item.last_run %}<br>{{ item.last_run.finished_at }}{% endif %}</td>
+        <td>{{ item.report.checked_at or "Unavailable" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% else %}
+<section>
+  {% if prime %}
+  <div class="intro"><div class="eyebrow">MatchWornShirt</div><h1>Istoric scanări MWS</h1></div>
+  <div class="table" tabindex="0" aria-label="Istoricul scanărilor">
+  {% else %}<h2>MWS Scan History</h2>{% endif %}
+  <table>
+    <thead><tr><th>{{ "Listă" if prime else "List" }}</th><th>{{ "Finalizată (UTC)" if prime else "Finished (UTC)" }}</th><th>{{ "Stare" if prime else "Status" }}</th><th>{{ "Produse verificate" if prime else "Products checked" }}</th><th>{{ "Potriviri" if prime else "Matches" }}</th></tr></thead>
+    <tbody>
+      {% for run in scan_history %}
+      <tr>
+        <td><a href="{{ '/prime?group=' ~ run.view.split('_')[0] ~ '#live' if prime else '/?view=' ~ run.view }}">{{ "Români" if prime and run.view == "romanian_auctions" else run.label }}</a></td>
+        <td>{{ run.finished_at }}</td>
+        <td>{{ scan_status(run) }}{% if run.error %}<br><small>{{ run.error }}</small>{% endif %}</td>
+        <td>{{ run.products_checked if run.products_checked is not none else "—" }}</td>
+        <td>{{ run.match_count if run.match_count is not none else "—" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">{{ "Nu există încă scanări înregistrate." if prime else "No scan history yet." }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if prime %}</div>{% endif %}
+</section>
+{% endif %}

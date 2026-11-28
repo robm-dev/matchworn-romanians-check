@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime Intel · MatchWorn Monitor</title>
+<link rel="stylesheet" href="/static/prime.css">
+{% set data_view = view in ["lists", "scans", "archive"] %}
+{% set base = "/prime" if data_view else "" %}
+<header><a class="brand" href="/prime#today"><span>PI</span> Prime Intel</a><nav aria-label="Navigare"><a href="{{ base }}#today">Astăzi</a><a href="{{ base }}#live">Licitații</a><a href="{{ base }}#compare">Compară <b id="counter"></b></a><a href="/prime?view=lists"{% if view == "lists" %} class="active" aria-current="page"{% endif %}>Liste</a><a href="/prime?view=scans"{% if view == "scans" %} class="active" aria-current="page"{% endif %}>Scanări</a><a href="/prime?view=archive"{% if view == "archive" %} class="active" aria-current="page"{% endif %}>Arhivă</a><a href="{{ base }}#watchlist">Watchlist</a><a href="{{ base }}#alerts">Alerte <b id="alert-count"></b></a><a href="{{ base }}#daily">Rezumat</a><a href="{{ base }}#collection">Colecție</a></nav><a class="prototype" href="/">Dashboard</a></header>
+{% if view == "archive" %}
+<main>{% include "prime_archive.html" %}</main>
+{% elif data_view %}
+<main>{% include "tracked_data.html" %}</main>
+{% else %}
+<main id="app" aria-live="polite">Se încarcă rapoartele…</main>
+<script src="/static/prime.js" defer></script>
+{% endif %}
+</html>

@@ -55,6 +55,7 @@ def test_update_top_players_csv_paginates_to_limit(tmp_path: Path):
     assert count == 2
     assert "Player 1" in text
     assert "Player 2" in text
+    assert "transfermarkt_extracted_on" in text.splitlines()[0]
     assert calls == [base_url, "https://www.transfermarkt.com/top?page=2"]
 
 

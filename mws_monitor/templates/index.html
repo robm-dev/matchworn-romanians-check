@@ -13,6 +13,7 @@
       <h1>MWS Value Monitor</h1>
     </div>
     <div class="header-actions">
+      <a class="button" href="/prime">Prime Intel</a>
       <a class="button secondary" href="/export">Export CSV</a>
       <a class="button secondary" href="/?view=romanian_auctions">Romanian Auctions</a>
       <a class="button secondary" href="/?view=u23_auctions">Top 200 U23</a>
@@ -40,6 +41,8 @@
       <a class="button {{ 'active' if view == 'review' else '' }}" href="/?view=review">Needs Review</a>
       <a class="button {{ 'active' if view == 'watchlist' else '' }}" href="/?view=watchlist">Watchlist</a>
       <a class="button {{ 'active' if view == 'aliases' else '' }}" href="/?view=aliases">Aliases</a>
+      <a class="button {{ 'active' if view == 'lists' else '' }}" href="/?view=lists">Lists</a>
+      <a class="button {{ 'active' if view == 'scans' else '' }}" href="/?view=scans">Scans</a>
       <a class="button {{ 'active' if view == 'romanian_auctions' else '' }}" href="/?view=romanian_auctions">Romanian Auctions</a>
       <a class="button {{ 'active' if view == 'u23_auctions' else '' }}" href="/?view=u23_auctions">Top 200 U23</a>
       <a class="button {{ 'active' if view == 'u21_auctions' else '' }}" href="/?view=u21_auctions">Top 200 U21</a>
@@ -61,6 +64,10 @@
         <button type="submit">Filter</button>
       </form>
     </section>
+
+    {% if view in ["lists", "scans"] %}
+      {% include "tracked_data.html" %}
+    {% endif %}
 
     {% if view in ["live_bargains", "live", "closing", "new", "finished"] %}
     <section>

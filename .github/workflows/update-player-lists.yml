@@ -27,7 +27,7 @@ jobs:
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
 
       - name: Refresh Romanian player list
-        run: python -m mws_monitor update-romanian-players --source data/romanian_players.csv --output data/romanian_players.csv --delay 1
+        run: python -m mws_monitor update-romanian-players --source config/romanian_player_sources.csv --output data/romanian_players.csv --delay 1
 
       - name: Refresh Top 200 U23 player list
         run: python -m mws_monitor update-u23-players --output data/top_200_u23_players.csv --limit 200 --delay 1
@@ -37,6 +37,17 @@ jobs:
 
       - name: Refresh Top 200 U19 player list
         run: python -m mws_monitor update-u19-players --output data/top_200_u19_players.csv --limit 200 --delay 1
+
+      - name: Archive monthly Transfermarkt lists
+        id: archive
+        run: |
+          set -euo pipefail
+          month=$(TZ=Europe/Bucharest date +%Y-%m)
+          archive="backups/transfermarkt/monthly/${month}"
+          mkdir -p "$archive"
+          cp data/romanian_players.csv data/top_200_u19_players.csv \
+            data/top_200_u21_players.csv data/top_200_u23_players.csv "$archive/"
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
 
       - name: Run Romanian auction check
         run: python -m mws_monitor romanian-auctions --players data/romanian_players.csv --output-dir outputs
@@ -59,12 +70,17 @@ jobs:
             data/top_200_u23_players.csv
             data/top_200_u21_players.csv
             data/top_200_u19_players.csv
+            ${{ steps.archive.outputs.path }}/
             outputs/latest.*
             outputs/u23/latest.*
             outputs/u21/latest.*
             outputs/u19/latest.*
 
       - name: Commit refreshed data
+        if: ${{ !cancelled() && steps.archive.outcome == 'success' }}
+        env:
+          ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
+          INCLUDE_OUTPUTS: ${{ success() }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -74,17 +90,21 @@ jobs:
             data/top_200_u23_players.csv \
             data/top_200_u21_players.csv \
             data/top_200_u19_players.csv \
-            outputs/latest.csv outputs/latest.json outputs/latest.md \
-            outputs/u23/latest.csv outputs/u23/latest.json outputs/u23/latest.md \
-            outputs/u21/latest.csv outputs/u21/latest.json outputs/u21/latest.md \
-            outputs/u19/latest.csv outputs/u19/latest.json outputs/u19/latest.md
+            "$ARCHIVE_PATH"
+          if [[ "$INCLUDE_OUTPUTS" == "true" ]]; then
+            git add \
+              outputs/latest.csv outputs/latest.json outputs/latest.md \
+              outputs/u23/latest.csv outputs/u23/latest.json outputs/u23/latest.md \
+              outputs/u21/latest.csv outputs/u21/latest.json outputs/u21/latest.md \
+              outputs/u19/latest.csv outputs/u19/latest.json outputs/u19/latest.md
+          fi
           if git diff --cached --quiet; then
             echo "No list/output changes to commit."
             exit 0
           fi
           git commit -m "Refresh tracked player lists and MWS outputs"
           for attempt in 1 2 3 4 5; do
-            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi

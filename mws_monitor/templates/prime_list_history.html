@@ -1,0 +1,47 @@
+<section class="comparables">
+  <h2>Comparație lunară</h2>
+  <form class="toolbar" action="/prime">
+    <input type="hidden" name="view" value="lists">
+    <label>Listă
+      <select name="group" onchange="this.form.querySelectorAll('select[name=from], select[name=to]').forEach(input => input.disabled = true); this.form.requestSubmit()">
+        {% for key, label in [("romanian", "Români"), ("u19", "U19"), ("u21", "U21"), ("u23", "U23")] %}
+        <option value="{{ key }}"{% if key == group %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if months | length >= 2 %}
+    <label>De la
+      <select name="from">{% for month in months %}<option{% if month == older %} selected{% endif %}>{{ month }}</option>{% endfor %}</select>
+    </label>
+    <label>Până la
+      <select name="to">{% for month in months %}<option{% if month == newer %} selected{% endif %}>{{ month }}</option>{% endfor %}</select>
+    </label>
+    {% endif %}
+    <button type="submit">Compară</button>
+  </form>
+  {% if comparison %}
+  <div class="grid">
+    {% for label, rows in [("Intrări", comparison.added), ("Ieșiri", comparison.removed), ("Club sau valoare schimbată", comparison.changed)] %}
+    <article class="tile">
+      <h3>{{ label }} · {{ rows | length }}</h3>
+      {% if rows %}
+      <ul>
+        {% for player in rows %}
+        <li><strong>{{ player.name }}</strong>
+          {% if player.previous is defined %}
+            {% if player.team != player.previous.team %}<br>{{ player.previous.team or "—" }} → {{ player.team or "—" }}{% else %} · {{ player.team or "—" }}{% endif %}
+            {% if player.value != player.previous.value %}<br>{{ player.previous.value if player.previous.value is not none else "—" }} → {{ player.value if player.value is not none else "—" }} EUR{% if player.delta is not none %} ({{ "%+d" | format(player.delta) }}){% endif %}{% endif %}
+          {% else %} · {{ player.team or "—" }}{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">Niciun jucător.</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% elif months | length < 2 %}
+  <p class="muted">Sunt necesare două luni arhivate pentru această listă.{% if months %} Disponibilă: {{ months[0] }}.{% endif %}</p>
+  {% else %}
+  <p class="muted">Alege două arhive valide, cu luna de început anterioară lunii de final.</p>
+  {% endif %}
+</section>

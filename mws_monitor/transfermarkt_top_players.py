@@ -9,7 +9,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 import httpx
 from bs4 import BeautifulSoup
 
-from .transfermarkt_romanian_players import TRANSFERMARKT_BASE_URL, _parse_market_value
+from .transfermarkt_romanian_players import TRANSFERMARKT_BASE_URL, _parse_market_value, transfermarkt_date
 
 TOP_PLAYER_FIELDS = [
     "rank",
@@ -27,7 +27,7 @@ def default_top_players_url(age_class: str) -> str:
     return (
         "https://www.transfermarkt.com/spieler-statistik/wertvollstespieler/marktwertetop/plus/0/galerie/0"
         f"?ausrichtung=alle&spielerposition_id=alle&altersklasse={age_class}&jahrgang=0&land_id=0"
-        "&kontinent_id=0&jahr=2025&yt0=show&page=1"
+        f"&kontinent_id=0&jahr={transfermarkt_date().year}&yt0=show&page=1"
     )
 
 
@@ -66,6 +66,7 @@ def update_top_players_csv(
     page_size: int = 25,
     request_delay_seconds: float = 1.0,
 ) -> int:
+    extracted_on = transfermarkt_date().isoformat()
     fetch = fetch_html or _fetch_transfermarkt_html
     rows: list[dict[str, str]] = []
     seen_profiles: set[str] = set()
@@ -90,12 +91,18 @@ def update_top_players_csv(
         if fetch_html is None:
             time.sleep(request_delay_seconds)
 
+    if limit <= 0 or len(rows) != limit:
+        raise ValueError(
+            f"Transfermarkt returned {len(rows)} players; expected {limit}. "
+            "The previous list was preserved."
+        )
+
     output = Path(output_csv_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=TOP_PLAYER_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=[*TOP_PLAYER_FIELDS, "transfermarkt_extracted_on"])
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(dict(row, transfermarkt_extracted_on=extracted_on) for row in rows)
     return len(rows)
 
 

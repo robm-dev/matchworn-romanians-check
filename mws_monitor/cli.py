@@ -8,10 +8,12 @@ from apscheduler.schedulers.blocking import BlockingScheduler
 from sqlalchemy import select
 
 from .backup_snapshots import run_backup
+from .auction_outcomes import reconcile_ended_auctions, record_confirmed_sale, valid_product_slug
 from .config import load_settings
 from .db import init_db, session_scope
 from .importer import import_watchlist
 from .models import Alert, MwsProduct, Player, ReviewQueue
+from .mws_client import MwsClient
 from .event_pricing import run_event_pricing
 from .romanian_auctions import run_romanian_auctions
 from .service import MonitorService, export_results, sync_aliases
@@ -200,6 +202,39 @@ def cmd_update_u19_players(args: argparse.Namespace) -> None:
     print(f"Wrote {count} U19 players to {args.output}.")
 
 
+def cmd_confirm_auction_sales(args: argparse.Namespace) -> None:
+    for slug in args.slugs:
+        if not valid_product_slug(slug):
+            raise SystemExit(f"Invalid MatchWornShirt product slug: {slug}")
+    client = MwsClient(load_settings())
+    try:
+        for slug in dict.fromkeys(args.slugs):
+            product = client.product_detail(slug, cache=False)
+            if product.get("slug") != slug:
+                raise RuntimeError(f"MatchWornShirt returned a different product for {slug}")
+            sale = record_confirmed_sale(product, args.output_dir)
+            print(f"{slug}: {sale['prices'] if sale else 'No confirmed sale price'}")
+    finally:
+        client.close()
+
+
+def cmd_reconcile_auction_sales(args: argparse.Namespace) -> None:
+    if args.limit < 1:
+        raise SystemExit("--limit must be positive")
+    client = MwsClient(load_settings())
+    try:
+        checked, confirmed, errors = reconcile_ended_auctions(
+            Path(args.output_root), lambda slug: client.product_detail(slug, cache=False), args.limit
+        )
+    finally:
+        client.close()
+    print(f"Checked {checked} ended auctions; confirmed {confirmed} sales.")
+    for error in errors:
+        print(error)
+    if errors:
+        raise SystemExit(1)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mws-monitor")
     sub = parser.add_subparsers(required=True)
@@ -284,7 +319,7 @@ def build_parser() -> argparse.ArgumentParser:
     backup.set_defaults(func=cmd_backup_snapshots)
 
     update_ro = sub.add_parser("update-romanian-players", help="Refresh data/romanian_players.csv from Transfermarkt source pages")
-    update_ro.add_argument("--source", default="data/romanian_players.csv", help="Existing CSV used to discover Transfermarkt source pages")
+    update_ro.add_argument("--source", default="config/romanian_player_sources.csv", help="CSV with Transfermarkt source pages and country labels")
     update_ro.add_argument("--output", default="data/romanian_players.csv", help="CSV file to write")
     update_ro.add_argument("--delay", type=float, default=1.0, help="Delay between Transfermarkt page requests")
     update_ro.set_defaults(func=cmd_update_romanian_players)
@@ -313,6 +348,16 @@ def build_parser() -> argparse.ArgumentParser:
     update_u19.add_argument("--limit", type=int, default=200, help="Number of players to keep")
     update_u19.add_argument("--delay", type=float, default=1.0, help="Delay between Transfermarkt page requests")
     update_u19.set_defaults(func=cmd_update_u19_players)
+
+    outcomes = sub.add_parser("confirm-auction-sales", help="Verify final MWS auction prices by product slug")
+    outcomes.add_argument("slugs", nargs="+", help="MatchWornShirt product slugs")
+    outcomes.add_argument("--output-dir", default="outputs/.confirmed-sales", help="Directory for confirmed sale records")
+    outcomes.set_defaults(func=cmd_confirm_auction_sales)
+
+    reconciliation = sub.add_parser("reconcile-auction-sales", help="Check ended MWS auctions seen in scan history")
+    reconciliation.add_argument("--output-root", default="outputs", help="Root containing the tracked scan histories")
+    reconciliation.add_argument("--limit", type=int, default=25, help="Maximum products to check in one run")
+    reconciliation.set_defaults(func=cmd_reconcile_auction_sales)
 
     return parser
 

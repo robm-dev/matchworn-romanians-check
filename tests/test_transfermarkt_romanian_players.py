@@ -96,6 +96,7 @@ def test_update_romanian_player_csv_paginates_and_writes_rows(tmp_path: Path):
     count = update_romanian_player_csv(source_csv, output_csv, fetch_html=fetch, page_size=1)
 
     text = output_csv.read_text(encoding="utf-8")
+    assert "transfermarkt_extracted_on" in text.splitlines()[0]
     assert count == 2
     assert "Player One" in text
     assert "Player Two" in text

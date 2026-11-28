@@ -4,8 +4,10 @@ import csv
 import json
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Protocol
+from uuid import uuid4
 
 from openpyxl import load_workbook
 
@@ -100,7 +102,7 @@ def _int_or_none(value: Any) -> int | None:
         return None
 
 
-def fetch_live_bidding_products(client: ProductClient, page_size: int = 120) -> list[dict[str, Any]]:
+def fetch_live_bidding_products(client: ProductClient, page_size: int = 100) -> list[dict[str, Any]]:
     products: list[dict[str, Any]] = []
     offset = 0
     while True:
@@ -221,12 +223,74 @@ def run_romanian_auctions(
     settings: Settings,
 ) -> list[AuctionMatch]:
     checked_at = datetime.now(timezone.utc).isoformat()
-    players = load_romanian_players(player_list_path)
-    client = MwsClient(settings)
+    path = Path(player_list_path)
+    run: dict[str, Any] = {
+        "started_at": checked_at,
+        "player_list": path.name,
+        "list_sha256": None,
+        "players_count": None,
+        "products_checked": None,
+        "match_count": None,
+        "status": "failed",
+        "error": None,
+    }
     try:
-        products = fetch_live_bidding_products(client)
-    finally:
-        client.close()
-    matches = match_players_to_products(players, products, checked_at_iso=checked_at, web_base_url=settings.mws_web_base_url)
-    write_outputs(matches, output_dir, checked_at)
+        run["list_sha256"] = sha256(path.read_bytes()).hexdigest()
+        players = load_romanian_players(path)
+        run["players_count"] = len(players)
+        if not players:
+            run["status"] = "empty_list"
+            raise ValueError(f"Player list is empty: {path}. Refresh the Transfermarkt list before scanning.")
+        client = MwsClient(settings)
+        try:
+            products = fetch_live_bidding_products(client)
+        except Exception:
+            run["status"] = "api_error"
+            raise
+        finally:
+            client.close()
+        run["products_checked"] = len(products)
+        matches = match_players_to_products(
+            players, products, checked_at_iso=checked_at, web_base_url=settings.mws_web_base_url
+        )
+        write_outputs(matches, output_dir, checked_at)
+        with_bids = {product.get("slug") for product in products if product.get("has_bid") is True}
+        run.update(
+            status="complete",
+            match_count=len(matches),
+            bid_observations=[
+                {
+                    "kind": "observed_bid",
+                    "source": "MatchWornShirt",
+                    "observed_at": checked_at,
+                    "slug": match.slug,
+                    "player_name": match.player_name,
+                    "end_date_utc": match.end_date_utc,
+                    "currency": currency,
+                    "amount": amount,
+                }
+                for match in matches if match.slug in with_bids
+                for currency, amount in (("EUR", match.current_bid_eur), ("USD", match.current_bid_usd))
+                if amount is not None
+            ],
+        )
+    except Exception as exc:
+        run["error"] = str(exc)
+        try:
+            _save_scan_run(output_dir, run)
+        except OSError as log_error:
+            exc.add_note(f"Could not save scan history: {log_error}")
+        raise
+    _save_scan_run(output_dir, run)
     return matches
+
+
+def _save_scan_run(output_dir: str | Path, run: dict[str, Any]) -> None:
+    history = Path(output_dir) / ".scan-runs"
+    history.mkdir(parents=True, exist_ok=True)
+    finished_at = datetime.now(timezone.utc)
+    run["finished_at"] = finished_at.isoformat()
+    record = history / f"{finished_at:%Y%m%dT%H%M%S%f}-{uuid4().hex}.json"
+    pending = record.with_suffix(".tmp")
+    pending.write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding="utf-8")
+    pending.replace(record)

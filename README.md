@@ -41,6 +41,9 @@ CSV input should include at least `Nume`. The bundled file also includes team, p
 
 Refresh the Transfermarkt player lists manually:
 
+The Romanian refresh reads its source pages from `config/romanian_player_sources.csv`.
+It can rebuild `data/romanian_players.csv` even if that file is missing or empty.
+
 ```bash
 python -m mws_monitor update-romanian-players
 python -m mws_monitor update-u23-players
@@ -98,6 +101,11 @@ The workflow:
 4. Commits changed outputs back to the repository.
 
 `.github/workflows/update-player-lists.yml` runs monthly on the 1st day of the month. It refreshes `data/romanian_players.csv`, `data/top_200_u23_players.csv`, `data/top_200_u21_players.csv`, and `data/top_200_u19_players.csv` from Transfermarkt, reruns all MWS checks, uploads the files, and commits any changes.
+
+Each successful Transfermarkt refresh saves the four source lists in
+`backups/transfermarkt/monthly/YYYY-MM/` (Europe/Bucharest). A successful rerun
+replaces that month's copy while keeping prior months. The workflow commits
+the lists and archive even if a later MatchWornShirt check fails.
 
 ### Weekly backups
 

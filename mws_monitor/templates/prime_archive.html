@@ -1,0 +1,36 @@
+<div class="intro"><div class="eyebrow">MatchWornShirt</div><h1>Arhivă licitații</h1><p class="muted">Prețuri finale confirmate de MWS</p></div>
+{% if market_months %}
+<section class="intro">
+  <h2>Piață pe luni</h2>
+  <div class="grid">
+    {% for month in market_months[:6] %}
+    <article class="tile"><h3>{{ month.month }}</h3><div class="number">{{ month.median_eur | round(2) }} EUR</div><p class="muted">Mediană · {{ month.sales }} vânzări în EUR</p></article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+<form class="toolbar" action="/prime">
+  <input type="hidden" name="view" value="archive">
+  <input type="search" name="q" value="{{ query }}" aria-label="Jucător sau meci" placeholder="Caută jucător sau meci">
+  {% if clubs %}<label>Club <select name="club"><option value="">Toate</option>{% for value in clubs %}<option{% if value == club %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endif %}
+  {% if labels %}<label>Proveniență <select name="label"><option value="">Toate</option>{% for value in labels %}<option{% if value == label %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>{% endif %}
+  <button type="submit">Caută</button>
+</form>
+<div class="table" tabindex="0" aria-label="Vânzări confirmate">
+  <table>
+    <thead><tr><th>Jucător</th><th>Meci</th><th>Preț final EUR</th><th>Preț final USD</th><th>Închidere (UTC)</th></tr></thead>
+    <tbody>
+      {% for sale in sales %}
+      <tr>
+        <td><a href="https://mws.com/us/product/{{ sale.slug | urlencode }}">{{ sale.player_name or sale.slug }}</a></td>
+        <td>{{ sale.event_name or "—" }}</td>
+        <td class="money">{{ sale.prices.get("EUR", "—") }}</td>
+        <td class="money">{{ sale.prices.get("USD", "—") }}</td>
+        <td>{{ sale.end_date_utc or "—" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">{{ "Nicio vânzare pentru această selecție." if query or club or label else "Nu există încă vânzări confirmate." }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

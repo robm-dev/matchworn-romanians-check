@@ -7,6 +7,34 @@ from .db import Base
 from .utils import utcnow
 
 
+class TrackedAuction(Base):
+    __tablename__ = "prime_tracked_auctions"
+
+    slug: Mapped[str] = mapped_column(String(240), primary_key=True)
+    player_name: Mapped[str] = mapped_column(String(200))
+    end_date_utc: Mapped[str | None] = mapped_column(String(50))
+    limit_eur: Mapped[int | None] = mapped_column(Integer)
+
+
+class PrimeCostSettings(Base):
+    __tablename__ = "prime_cost_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fee_bps: Mapped[int | None] = mapped_column(Integer)
+    shipping_cents: Mapped[int | None] = mapped_column(Integer)
+    extras_cents: Mapped[int | None] = mapped_column(Integer)
+
+
+class CollectionItem(Base):
+    __tablename__ = "prime_collection"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player: Mapped[str] = mapped_column(String(200))
+    shirt: Mapped[str] = mapped_column(String(240))
+    paid_cents: Mapped[int | None] = mapped_column(Integer)
+    notes: Mapped[str] = mapped_column(Text)
+
+
 class Watchlist(Base):
     __tablename__ = "watchlists"
 

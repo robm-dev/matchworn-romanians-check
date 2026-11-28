@@ -3,9 +3,11 @@ from __future__ import annotations
 import csv
 import re
 import time
+from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin
+from zoneinfo import ZoneInfo
 
 import httpx
 from bs4 import BeautifulSoup
@@ -22,6 +24,10 @@ PLAYER_FIELDS = [
     "Profil Transfermarkt",
     "Lista sursă",
 ]
+
+
+def transfermarkt_date() -> date:
+    return datetime.now(ZoneInfo("Europe/Bucharest")).date()
 
 
 def discover_source_bases(csv_path: str | Path) -> list[tuple[str, str]]:
@@ -71,6 +77,7 @@ def update_romanian_player_csv(
     page_size: int = 25,
     request_delay_seconds: float = 1.0,
 ) -> int:
+    extracted_on = transfermarkt_date().isoformat()
     fetch = fetch_html or _fetch_transfermarkt_html
     all_rows: list[dict[str, str]] = []
     seen_profiles: set[str] = set()
@@ -90,13 +97,16 @@ def update_romanian_player_csv(
             if fetch_html is None:
                 time.sleep(request_delay_seconds)
 
+    if not all_rows:
+        raise ValueError("Transfermarkt returned no Romanian players. The previous list was preserved.")
+
     all_rows.sort(key=lambda row: (_market_sort_value(row), row["Nume"]))
     output = Path(output_csv_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=PLAYER_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=[*PLAYER_FIELDS, "transfermarkt_extracted_on"])
         writer.writeheader()
-        writer.writerows(all_rows)
+        writer.writerows(dict(row, transfermarkt_extracted_on=extracted_on) for row in all_rows)
     return len(all_rows)
 
 
