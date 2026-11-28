@@ -59,6 +59,7 @@ jobs:
         run: python -m mws_monitor u21-auctions --players data/top_200_u21_players.csv --output-dir outputs/u21
 
       - name: Run Top 200 U19 auction check
+        id: u19_scan
         run: python -m mws_monitor u19-auctions --players data/top_200_u19_players.csv --output-dir outputs/u19
 
       - name: Upload refreshed data
@@ -80,7 +81,7 @@ jobs:
         if: ${{ !cancelled() && steps.archive.outcome == 'success' }}
         env:
           ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
-          INCLUDE_OUTPUTS: ${{ success() }}
+          INCLUDE_OUTPUTS: ${{ steps.u19_scan.outcome == 'success' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
