@@ -11,6 +11,7 @@ from statistics import median
 from itertools import islice
 from threading import Lock, Thread
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -29,6 +30,7 @@ from .importer import import_watchlist
 from .models import Alert, CollectionItem, MwsProduct, Player, PlayerAlias, PrimeCostSettings, ReviewQueue, TrackedAuction
 from .prime_decisions import estimate_cost, market_summary, opportunities
 from .mws_client import MwsClient
+from .monthly_lists import refresh_monthly_lists
 from .romanian_auctions import run_romanian_auctions
 from .service import MonitorService, export_results
 from .utils import normalize_name
@@ -51,11 +53,26 @@ def _reconcile_local_sales() -> None:
 async def lifespan(_app: FastAPI):
     scheduler = BackgroundScheduler()
     scheduler.add_job(_reconcile_local_sales, "interval", hours=1, max_instances=1, coalesce=True)
+    scheduler.add_job(
+        _refresh_local_monthly_lists, "cron", hour=7, minute=15,
+        timezone=ZoneInfo("Europe/Bucharest"), max_instances=1, coalesce=True,
+    )
     scheduler.start()
     try:
         yield
     finally:
         scheduler.shutdown(wait=False)
+
+
+def _refresh_local_monthly_lists() -> None:
+    if refresh_monthly_lists(ROOT) is None:
+        return
+    settings = load_settings()
+    for config in _tracked_auction_lists().values():
+        try:
+            run_romanian_auctions(config["players_path"], config["output_dir"], settings)
+        except Exception:
+            logging.getLogger(__name__).exception("MWS scan failed after monthly refresh: %s", config["nav_label"])
 
 
 init_db()

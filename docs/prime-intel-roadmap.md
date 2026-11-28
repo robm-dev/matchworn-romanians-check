@@ -18,8 +18,11 @@ Transfermarkt player lists -> MatchWornShirt checks -> FastAPI dashboard.
 - [x] Persist each MWS run locally with the list version, start and finish times,
   products checked, matches, status, and any error. Preserve the latest
   successful report on failure.
-- [ ] Publish and verify one monthly refresh on GitHub, including the four
-  archived CSVs and use of the refreshed lists by the next MWS run.
+- [x] Publish and verify GitHub archiving and MWS scans using four validated
+  current-month exports. Run 46197780337 succeeded.
+- [x] Schedule local Transfermarkt refreshes and scans while FastAPI is running.
+- [ ] Hosted Transfermarkt extraction returned no rows. Use local extraction
+  and the documented GitHub dispatch mode until the hosted extractor works.
 
 Acceptance: a successful zero-match run, an empty input list, and an API
 failure appear as distinct dashboard states. The date of the last successful
@@ -78,6 +81,5 @@ its ranking, and see when it closes.
 
 ## Next development slice
 
-1. Publish and verify the monthly workflow on GitHub.
-2. Grow the confirmed-sale archive and review the quality of the market
-   summaries as more auctions close.
+1. Review the quality of the market summaries as more auctions close.
+2. Verify the first scheduled local refresh after the next month begins.
