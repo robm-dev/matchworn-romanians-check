@@ -1,0 +1,36 @@
+{
+  "checked_at": "2026-11-28T22:40:16.314966+00:00",
+  "match_count": 2,
+  "matches": [
+    {
+      "checked_at": "2026-11-28T22:40:16.314966+00:00",
+      "player_name": "Radu Drăgușin",
+      "transfermarkt_team": "Fiorentina",
+      "position": "Centre-Back",
+      "market_value_eur": 16000000,
+      "mws_name": "Radu Drăgușin",
+      "event_name": "AC Monza - ACF Fiorentina",
+      "labels": "Worn, Signed",
+      "current_bid_eur": 160,
+      "current_bid_usd": 176,
+      "end_date_utc": "2026-11-30T19:30:00Z",
+      "slug": "radu-drguin-3nlozlz9L0iEjgnPh_HiYg",
+      "url": "https://mws.com/us/product/radu-drguin-3nlozlz9L0iEjgnPh_HiYg"
+    },
+    {
+      "checked_at": "2026-11-28T22:40:16.314966+00:00",
+      "player_name": "Ionuț Radu",
+      "transfermarkt_team": "Celta",
+      "position": "Goalkeeper",
+      "market_value_eur": 10000000,
+      "mws_name": "Ionuț Radu",
+      "event_name": "Celta - AFC Bournemouth",
+      "labels": "Worn, Signed",
+      "current_bid_eur": 27,
+      "current_bid_usd": 30,
+      "end_date_utc": "2026-12-15T19:45:00Z",
+      "slug": "ionu-radu-z7jtseDW30eOLGu3qaYdhA",
+      "url": "https://mws.com/us/product/ionu-radu-z7jtseDW30eOLGu3qaYdhA"
+    }
+  ]
+}
