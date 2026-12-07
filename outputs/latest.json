@@ -1,24 +1,9 @@
 {
-  "checked_at": "2026-12-04T16:01:50.052083+00:00",
+  "checked_at": "2026-12-07T20:50:50.124282+00:00",
   "match_count": 2,
   "matches": [
     {
-      "checked_at": "2026-12-04T16:01:50.052083+00:00",
-      "player_name": "Radu Drăgușin",
-      "transfermarkt_team": "Fiorentina",
-      "position": "Centre-Back",
-      "market_value_eur": 16000000,
-      "mws_name": "Radu Drăgușin",
-      "event_name": "Udinese Calcio - ACF Fiorentina",
-      "labels": "Worn, Signed",
-      "current_bid_eur": 162,
-      "current_bid_usd": 176,
-      "end_date_utc": "2026-12-06T17:00:00Z",
-      "slug": "radu-drguin-NOGy55i3_EOCE45QzedeFA",
-      "url": "https://mws.com/us/product/radu-drguin-NOGy55i3_EOCE45QzedeFA"
-    },
-    {
-      "checked_at": "2026-12-04T16:01:50.052083+00:00",
+      "checked_at": "2026-12-07T20:50:50.124282+00:00",
       "player_name": "Ionuț Radu",
       "transfermarkt_team": "Celta",
       "position": "Goalkeeper",
@@ -26,11 +11,26 @@
       "mws_name": "Ionuț Radu",
       "event_name": "Celta - AFC Bournemouth",
       "labels": "Worn, Signed",
-      "current_bid_eur": 70,
-      "current_bid_usd": 77,
+      "current_bid_eur": 130,
+      "current_bid_usd": 141,
       "end_date_utc": "2026-12-15T19:45:00Z",
       "slug": "ionu-radu-z7jtseDW30eOLGu3qaYdhA",
       "url": "https://mws.com/us/product/ionu-radu-z7jtseDW30eOLGu3qaYdhA"
+    },
+    {
+      "checked_at": "2026-12-07T20:50:50.124282+00:00",
+      "player_name": "Kevin Ciubotaru",
+      "transfermarkt_team": "Dundee United",
+      "position": "Left-Back",
+      "market_value_eur": 600000,
+      "mws_name": "Kevin Ciubotaru",
+      "event_name": "Aberdeen - Dundee United",
+      "labels": "Worn, Signed",
+      "current_bid_eur": 76,
+      "current_bid_usd": 82,
+      "end_date_utc": "2026-12-20T15:00:00Z",
+      "slug": "kevin-ciubotaru-47zarV4MSEarZQ8B_CSojg",
+      "url": "https://mws.com/us/product/kevin-ciubotaru-47zarV4MSEarZQ8B_CSojg"
     }
   ]
 }
