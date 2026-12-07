@@ -1,8 +1,8 @@
 # Romanian MWS Auction Matches
 
-Checked at: 2026-11-28T22:40:16.314966+00:00
+Checked at: 2026-12-07T20:50:50.124282+00:00
 
 | Player | Market value | Item | Event | Bid EUR | Bid USD | Ends UTC |
 |---|---:|---|---|---:|---:|---|
-| Radu Drăgușin | 16000000 | [Worn, Signed](https://mws.com/us/product/radu-drguin-3nlozlz9L0iEjgnPh_HiYg) | AC Monza - ACF Fiorentina | 160 | 176 | 2026-11-30T19:30:00Z |
-| Ionuț Radu | 10000000 | [Worn, Signed](https://mws.com/us/product/ionu-radu-z7jtseDW30eOLGu3qaYdhA) | Celta - AFC Bournemouth | 27 | 30 | 2026-12-15T19:45:00Z |
+| Ionuț Radu | 10000000 | [Worn, Signed](https://mws.com/us/product/ionu-radu-z7jtseDW30eOLGu3qaYdhA) | Celta - AFC Bournemouth | 130 | 141 | 2026-12-15T19:45:00Z |
+| Kevin Ciubotaru | 600000 | [Worn, Signed](https://mws.com/us/product/kevin-ciubotaru-47zarV4MSEarZQ8B_CSojg) | Aberdeen - Dundee United | 76 | 82 | 2026-12-20T15:00:00Z |
